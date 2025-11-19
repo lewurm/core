@@ -53,5 +53,16 @@
     "write_timeout": {
       "message": "Timeout while writing coil {address}"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Seconds between scans"
+        },
+        "description": "Specify settings for {name}",
+        "title": "Nibe Heat Pump"
+      }
+    }
   }
 }

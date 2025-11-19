@@ -18,10 +18,15 @@ from nibe.heatpump import HeatPump, Model
 import voluptuous as vol
 import yarl
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_IP_ADDRESS, CONF_MODEL
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
+from homeassistant.const import CONF_IP_ADDRESS, CONF_MODEL, CONF_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import selector
+from homeassistant.helpers import config_validation as cv, selector
 
 from .const import (
     CONF_CONNECTION_TYPE,
@@ -33,8 +38,10 @@ from .const import (
     CONF_REMOTE_READ_PORT,
     CONF_REMOTE_WRITE_PORT,
     CONF_WORD_SWAP,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     LOGGER,
+    MIN_SCAN_INTERVAL,
 )
 
 PORT_SELECTOR = vol.All(
@@ -178,6 +185,13 @@ class NibeHeatPumpConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    @staticmethod
+    def async_get_options_flow(
+        config_entry: ConfigEntry,
+    ) -> NibeHeatPumpOptionsFlowHandler:
+        """Return options flow handler."""
+        return NibeHeatPumpOptionsFlowHandler(config_entry)
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -239,4 +253,37 @@ class NibeHeatPumpConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="nibegw", data_schema=STEP_NIBEGW_DATA_SCHEMA, errors=errors
+        )
+
+
+class NibeHeatPumpOptionsFlowHandler(OptionsFlow):
+    """Handles the options for the Nibe Heat Pump integration."""
+
+    def __init__(self, config_entry: ConfigEntry) -> None:
+        """Initialize options flow."""
+        self.config_entry = config_entry
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Manage the options."""
+        if user_input is not None:
+            return self.async_create_entry(
+                title=self.config_entry.title, data=user_input
+            )
+
+        current_interval = self.config_entry.options.get(
+            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+        )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_SCAN_INTERVAL,
+                        default=current_interval,
+                    ): vol.All(cv.positive_int, vol.Clamp(min=MIN_SCAN_INTERVAL))
+                }
+            ),
+            description_placeholders={"name": self.config_entry.title},
         )

@@ -15,6 +15,11 @@ CONF_CONNECTION_TYPE_MODBUS = "modbus"
 CONF_MODBUS_URL = "modbus_url"
 CONF_MODBUS_UNIT = "modbus_unit"
 
+# Default scan interval in seconds used by the coordinator
+DEFAULT_SCAN_INTERVAL = 60
+# Minimum allowed scan interval in seconds
+MIN_SCAN_INTERVAL = 5
+
 VALUES_MIXING_VALVE_CLOSED_STATE = (30, "CLOSED", "SHUNT CLOSED")
 VALUES_PRIORITY_HEATING = (30, "HEAT")
 VALUES_PRIORITY_COOLING = (60, "COOLING")

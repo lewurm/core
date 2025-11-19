@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_IP_ADDRESS,
     CONF_MODEL,
+    CONF_SCAN_INTERVAL,
     EVENT_HOMEASSISTANT_STOP,
     Platform,
 )
@@ -28,6 +29,7 @@ from .const import (
     CONF_REMOTE_READ_PORT,
     CONF_REMOTE_WRITE_PORT,
     CONF_WORD_SWAP,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
 from .coordinator import CoilCoordinator
@@ -85,6 +87,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     data = hass.data.setdefault(DOMAIN, {})
     data[entry.entry_id] = coordinator
+
+    # Ensure the config entry has a scan interval option set so the coordinator
+    # uses a consistent value and the options UI shows the current value.
+    if CONF_SCAN_INTERVAL not in entry.options:
+        new_options = dict(entry.options)
+        new_options[CONF_SCAN_INTERVAL] = DEFAULT_SCAN_INTERVAL
+        await hass.config_entries.async_update_entry(entry, options=new_options)
 
     reg = dr.async_get(hass)
     device_entry = reg.async_get_or_create(
